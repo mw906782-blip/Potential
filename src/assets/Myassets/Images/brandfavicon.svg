@@ -1,0 +1,21 @@
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 104 116"
+  width="104"
+  height="116"
+>
+  <!-- Black octagon background -->
+  <path
+    d="M52 7 L96 32 L96 83 L52 108 L8 83 L8 32 Z"
+    fill="#000000"
+    stroke="#8BEA45"
+    stroke-width="5"
+  />
+
+  <!-- Green lightning symbol -->
+  <path
+    d="M57 22 L35 62 L51 62 L43 91 L73 50 L56 50 Z"
+    fill="#8BEA45"
+  />
+</svg>
