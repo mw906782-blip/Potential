@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { ChevronRight, Send } from "lucide-react";
 
 import new1 from "../assets/Myassets/Images/new1.png";
@@ -10,6 +11,60 @@ import banner from "../assets/Myassets/Images/bannerpng.png";
 import Catalogue from "../components/Catalogue";
 import Navbar from "../components/Navbar";
 
+// REUSABLE SKELETON IMAGE
+const SkeletonImage = ({
+  src,
+  alt,
+  className = "",
+  imageClassName = "",
+  loading = "lazy",
+}) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const handleLoad = () => {
+    setTimeout(() => {
+      setIsLoaded(true);
+    }, 350);
+  };
+
+  const handleError = () => {
+    setHasError(true);
+    setIsLoaded(true);
+  };
+
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+
+      {!isLoaded && (
+        <div className="skeleton-wave absolute inset-0 rounded-inherit" />
+      )}
+
+      {!hasError && (
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          fetchPriority={loading === "eager" ? "high" : "auto"}
+          decoding="async"
+          onLoad={handleLoad}
+          onError={handleError}
+          className={`${imageClassName} transition-opacity duration-500 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+
+      {hasError && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 text-sm text-gray-500">
+          Image unavailable
+        </div>
+      )}
+
+    </div>
+  );
+};
+
 const Home = () => {
   return (
     <>
@@ -20,11 +75,15 @@ const Home = () => {
         {/* BANNER */}
         <section className="bg-black">
           <div className="mx-auto w-full max-w-[1600px]">
-            <img
+
+            <SkeletonImage
               src={banner}
               alt="Potential Banner"
-              className="h-auto w-full object-contain"
+              loading="eager"
+              className="w-full bg-black"
+              imageClassName="h-auto w-full object-contain"
             />
+
           </div>
         </section>
 
@@ -77,10 +136,11 @@ const Home = () => {
             </div>
 
             <div className="w-full max-w-2xl">
-              <img
+              <SkeletonImage
                 src={new1}
                 alt="Who We Are"
-                className="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
+                className="w-full rounded-2xl bg-gray-100 sm:rounded-3xl"
+                imageClassName="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
               />
             </div>
 
@@ -92,10 +152,11 @@ const Home = () => {
           <div className="flex flex-col items-center justify-around gap-8 py-8 md:gap-10 md:py-12 lg:flex-row lg:gap-12">
 
             <div className="w-full max-w-2xl lg:order-1">
-              <img
+              <SkeletonImage
                 src={new2}
                 alt="Our Philosophy"
-                className="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
+                className="w-full rounded-2xl bg-gray-100 sm:rounded-3xl"
+                imageClassName="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
               />
             </div>
 
@@ -165,10 +226,11 @@ const Home = () => {
             </div>
 
             <div className="w-full max-w-2xl">
-              <img
+              <SkeletonImage
                 src={new3}
                 alt="Our Mission"
-                className="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
+                className="w-full rounded-2xl bg-gray-100 sm:rounded-3xl"
+                imageClassName="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
               />
             </div>
 
@@ -190,10 +252,11 @@ const Home = () => {
           <div className="flex flex-col items-center justify-around gap-8 py-8 md:gap-10 md:py-12 lg:flex-row lg:gap-12">
 
             <div className="w-full max-w-2xl">
-              <img
+              <SkeletonImage
                 src={jog}
                 alt="Potential Hybrid Utility Jogger"
-                className="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
+                className="w-full rounded-2xl bg-gray-100 sm:rounded-3xl"
+                imageClassName="h-auto w-full rounded-2xl object-cover sm:rounded-3xl"
               />
             </div>
 

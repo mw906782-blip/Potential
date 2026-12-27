@@ -1,8 +1,130 @@
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trash2, ArrowLeft } from "lucide-react";
 import Navbar from "../components/Navbar";
 import { useCart } from "../context/CartcContext";
+
+// SKELETON COMPONENT
+const Skeleton = ({ className = "" }) => {
+  return (
+    <div className={`skeleton-wave rounded-md ${className}`} />
+  );
+};
+
+// CART PRODUCT CARD
+const CartProductCard = ({ item, removeFromCart }) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const handleImageLoad = () => {
+    setTimeout(() => {
+      setIsLoaded(true);
+    }, 350);
+  };
+
+  const handleImageError = () => {
+    setHasError(true);
+    setIsLoaded(true);
+  };
+
+  return (
+    <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+
+      {/* PRODUCT IMAGE */}
+      <div className="relative flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F5F7F2] sm:h-28 sm:w-28 md:h-32 md:w-32">
+
+        {!isLoaded && (
+          <Skeleton className="absolute inset-0" />
+        )}
+
+        {!hasError && (
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+            onLoad={handleImageLoad}
+            onError={handleImageError}
+            className={`h-full w-full object-contain transition-opacity duration-500 ${
+              isLoaded ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+
+        {hasError && (
+          <span className="text-xs text-gray-400">
+            Image unavailable
+          </span>
+        )}
+      </div>
+
+      {/* PRODUCT DETAILS */}
+      <div className="min-w-0 flex-1">
+
+        {!isLoaded ? (
+          <>
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="mt-3 h-4 w-24" />
+            <Skeleton className="mt-3 h-5 w-20" />
+          </>
+        ) : (
+          <>
+            <h2 className="break-words text-base font-bold text-gray-900 sm:text-lg">
+              {item.name}
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-500 sm:text-base">
+              Quantity: {item.quantity}
+            </p>
+
+            <p className="mt-2 font-bold text-gray-900">
+              ₹
+              {Number(
+                item.offerPrice ?? item.price
+              ).toLocaleString("en-IN")}
+            </p>
+          </>
+        )}
+
+      </div>
+
+      {/* REMOVE BUTTON */}
+      <button
+        onClick={() => removeFromCart(item.id)}
+        className="flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-500 transition hover:bg-red-50 hover:text-red-700 sm:shrink-0 sm:text-base"
+      >
+        <Trash2 size={18} />
+        Remove
+      </button>
+
+    </div>
+  );
+};
+
+// ORDER SUMMARY SKELETON
+const OrderSummarySkeleton = () => {
+  return (
+    <div className="h-fit w-full rounded-xl bg-white p-5 shadow-sm sm:p-6">
+
+      <Skeleton className="h-6 w-40" />
+
+      <div className="mt-5 flex justify-between border-b border-gray-200 pb-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-8" />
+      </div>
+
+      <div className="mt-4 flex justify-between">
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-6 w-24" />
+      </div>
+
+      <Skeleton className="mt-7 h-12 w-full" />
+      <Skeleton className="mt-4 h-12 w-full" />
+
+    </div>
+  );
+};
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -12,6 +134,11 @@ const Cart = () => {
   const totalPrice = cartItems.reduce(
     (total, item) =>
       total + Number(item.offerPrice ?? item.price) * item.quantity,
+    0
+  );
+
+  const totalItems = cartItems.reduce(
+    (total, item) => total + item.quantity,
     0
   );
 
@@ -57,54 +184,11 @@ const Cart = () => {
             <div className="min-w-0 space-y-4">
 
               {cartItems.map((item) => (
-
-                <div
+                <CartProductCard
                   key={item.id}
-                  className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-5"
-                >
-
-                  {/* PRODUCT IMAGE */}
-                  <div className="flex h-40 w-full shrink-0 items-center justify-center rounded-lg bg-[#F5F7F2] sm:h-28 sm:w-28 md:h-32 md:w-32">
-
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-full w-full object-contain"
-                    />
-
-                  </div>
-
-                  {/* PRODUCT DETAILS */}
-                  <div className="min-w-0 flex-1">
-
-                    <h2 className="break-words text-base font-bold text-gray-900 sm:text-lg">
-                      {item.name}
-                    </h2>
-
-                    <p className="mt-2 text-sm text-gray-500 sm:text-base">
-                      Quantity: {item.quantity}
-                    </p>
-
-                    <p className="mt-2 font-bold text-gray-900">
-                      ₹
-                      {Number(
-                        item.offerPrice ?? item.price
-                      ).toLocaleString("en-IN")}
-                    </p>
-
-                  </div>
-
-                  {/* REMOVE BUTTON */}
-                  <button
-                    onClick={() => removeFromCart(item.id)}
-                    className="flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-500 transition hover:bg-red-50 hover:text-red-700 sm:shrink-0 sm:text-base"
-                  >
-                    <Trash2 size={18} />
-                    Remove
-                  </button>
-
-                </div>
-
+                  item={item}
+                  removeFromCart={removeFromCart}
+                />
               ))}
 
             </div>
@@ -124,10 +208,7 @@ const Cart = () => {
                 </span>
 
                 <span className="font-semibold">
-                  {cartItems.reduce(
-                    (total, item) => total + item.quantity,
-                    0
-                  )}
+                  {totalItems}
                 </span>
 
               </div>
